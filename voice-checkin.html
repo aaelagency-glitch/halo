@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Голосовой чек-ин</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js?v=2"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #faf8f5;
+      --surface: #ffffff;
+      --text: #1f1d1a;
+      --muted: #7a7368;
+      --accent: #ff6b4a;
+      --accent-soft: #ffe7e0;
+      --border: #ece7df;
+      --success: #4caf80;
+      --shadow: 0 2px 4px rgba(20,15,10,.04), 0 12px 32px rgba(20,15,10,.06);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    .logo { font-size: 15px; font-weight: 700; letter-spacing: -.02em; color: var(--text); }
+    .logo span { color: var(--accent); }
+    .date-label { font-size: 13px; color: var(--muted); }
+
+    /* Progress */
+    .progress-wrap { margin-bottom: 32px; }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .progress-bar {
+      height: 4px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+      transition: width .35s ease;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+      animation: slide-in .22s ease;
+    }
+    @keyframes slide-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .q-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 99px;
+      margin-bottom: 16px;
+    }
+
+    .q-text {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -.02em;
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+
+    .q-hint {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    /* Scale input */
+    .scale-wrap { margin-bottom: 24px; }
+    .scale-display {
+      font-size: 56px;
+      font-weight: 900;
+      letter-spacing: -.04em;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 12px;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .scale-emoji { font-size: 44px; }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 6px;
+      cursor: pointer;
+    }
+    .scale-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    /* Text input */
+    .answer-wrap { position: relative; margin-bottom: 24px; }
+    textarea {
+      width: 100%;
+      min-height: 100px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 48px 14px 14px;
+      font: inherit;
+      font-size: 15px;
+      color: var(--text);
+      background: var(--surface);
+      resize: vertical;
+      transition: border-color .15s;
+      line-height: 1.5;
+    }
+    textarea:focus { outline: none; border-color: var(--accent); }
+    textarea::placeholder { color: #b5afa8; }
+
+    /* Number input */
+    input[type="number"] {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font: inherit;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface);
+      text-align: center;
+      transition: border-color .15s;
+      margin-bottom: 24px;
+    }
+    input[type="number"]:focus { outline: none; border-color: var(--accent); }
+
+    /* Mic button */
+    .mic-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: .15s;
+    }
+    .mic-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+    /* Handy hint */
+    .handy-hint {
+      background: #f5f0ff;
+      border: 1px solid #ddd0f8;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #5E468C;
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+    .handy-hint kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #fff;
+      border: 1px solid #ddd0f8;
+      font-family: monospace;
+      font-size: 12px;
+    }
+    .handy-hint a { color: #7c52cc; font-weight: 600; text-decoration: none; }
+    .handy-hint a:hover { text-decoration: underline; }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      gap: 10px;
+    }
+    .btn-back {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 13px 20px;
+      border-radius: 12px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: .15s;
+      flex-shrink: 0;
+    }
+    .btn-back:hover { border-color: var(--text); color: var(--text); }
+    .btn-next {
+      flex: 1;
+      border: 0;
+      background: var(--accent);
+      color: #fff;
+      padding: 13px 20px;
+      border-radius: 12px;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .15s;
+    }
+    .btn-next:hover { background: #e5573a; }
+    .btn-skip {
+      border: 0;
+      background: none;
+      color: var(--muted);
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 8px 4px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .btn-skip:hover { color: var(--text); }
+
+    /* Done screen */
+    .done-screen { text-align: center; padding: 8px 0; }
+    .done-icon { font-size: 56px; margin-bottom: 16px; }
+    .done-title { font-size: 26px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 8px; }
+    .done-sub { color: var(--muted); font-size: 15px; margin-bottom: 28px; line-height: 1.5; }
+    .done-summary {
+      text-align: left;
+      background: var(--bg);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 24px;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .done-summary .row { display: flex; gap: 8px; margin-bottom: 4px; }
+    .done-summary .row:last-child { margin-bottom: 0; }
+    .done-summary .lbl { color: var(--muted); font-weight: 600; min-width: 120px; flex-shrink: 0; }
+    .done-summary .val { color: var(--text); }
+    .btn-save {
+      width: 100%;
+      border: 0;
+      background: var(--accent);
+      color: #fff;
+      padding: 15px;
+      border-radius: 14px;
+      font: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .btn-save:hover { background: #e5573a; }
+    .btn-link {
+      display: block;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      background: none;
+      border: none;
+      font: inherit;
+    }
+    .btn-link:hover { color: var(--text); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #1f1d1a;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 99px;
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: .25s;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.ok { background: var(--success); }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="logo">lera <span>base</span></div>
+    <div class="date-label" id="dateLabel"></div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span id="progressText">Вопрос 1 из 12</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+
+  <div id="questionCard" class="card"></div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── Вопросы ──────────────────────────────────────────────
+  const QUESTIONS = [
+    {
+      id: 'mood',
+      tag: '😊 Настроение',
+      text: 'Как твоё настроение прямо сейчас?',
+      hint: 'Оцени от 1 до 10',
+      type: 'scale',
+      emojis: ['😭','😢','😞','😕','😶','🙂','😊','😄','😁','🤩'],
+      labels: ['совсем плохо', 'отлично'],
+      required: true,
+    },
+    {
+      id: 'energy',
+      tag: '⚡ Энергия',
+      text: 'Сколько у тебя энергии сегодня?',
+      hint: 'Оцени от 1 до 10',
+      type: 'scale',
+      emojis: ['🪫','😴','🥱','😑','😐','⚡','💪','🔋','🚀','🔥'],
+      labels: ['на нуле', 'много энергии'],
+    },
+    {
+      id: 'priority',
+      tag: '🎯 Фокус',
+      text: 'Что сегодня самое важное для тебя сделать?',
+      hint: 'Скажи голосом через Handy — что главное на сегодня',
+      type: 'text',
+      placeholder: 'Например: дописать презентацию, позвонить маме...',
+    },
+    {
+      id: 'blocker',
+      tag: '🚧 Помехи',
+      text: 'Есть что-то, что уже тревожит или может помешать?',
+      hint: 'Если ничего — просто пропусти',
+      type: 'text',
+      placeholder: 'Например: устала, много отвлекаюсь, тревога...',
+    },
+    {
+      id: 'productivity',
+      tag: '📈 Продуктивность',
+      text: 'Насколько продуктивным был день?',
+      hint: 'Оцени от 1 до 10',
+      type: 'scale',
+      emojis: ['😵','😣','😔','😑','🤔','🙂','💼','🔥','🚀','🏆'],
+      labels: ['потерян', 'супер-день'],
+    },
+    {
+      id: 'pomodoros',
+      tag: '🍅 Помидоры',
+      text: 'Сколько помидоров ты сделала сегодня?',
+      hint: 'Скажи цифру или напечатай',
+      type: 'number',
+      placeholder: '0',
+    },
+    {
+      id: 'flow',
+      tag: '🌊 Поток',
+      text: 'Был ли момент, когда ты была в потоке — всё шло легко?',
+      hint: 'Опиши, что это было — или просто "да / нет"',
+      type: 'text',
+      placeholder: 'Например: да, когда писала текст для клиента...',
+    },
+    {
+      id: 'interference',
+      tag: '😤 Что мешало',
+      text: 'Что больше всего мешало работать сегодня?',
+      hint: 'Говори свободно — телефон, шум, усталость, мысли...',
+      type: 'text',
+      placeholder: 'Например: постоянно отвлекалась на соцсети...',
+    },
+    {
+      id: 'energy_plus',
+      tag: '✨ Что давало силы',
+      text: 'Что дало больше всего энергии сегодня?',
+      hint: 'Может быть что угодно — разговор, задача, кофе',
+      type: 'text',
+      placeholder: 'Например: хорошая музыка, звонок с подругой...',
+    },
+    {
+      id: 'energy_minus',
+      tag: '🔋 Что забирало',
+      text: 'Что больше всего забрало энергию?',
+      hint: 'Это важно для паттернов',
+      type: 'text',
+      placeholder: 'Например: долгое совещание, соцсети, тревога...',
+    },
+    {
+      id: 'meaning',
+      tag: '🌱 Смысл',
+      text: 'Ты двигалась сегодня к чему-то важному для тебя?',
+      hint: 'Оцени ощущение от 1 до 10',
+      type: 'scale',
+      emojis: ['😶','😕','🤷','😑','🙂','👣','🌱','💫','🎯','🌟'],
+      labels: ['совсем нет', 'точно да'],
+    },
+    {
+      id: 'tomorrow',
+      tag: '🔁 Завтра',
+      text: 'Если бы завтра повторить этот день — что изменила бы?',
+      hint: 'Один-два момента — что сделала бы иначе',
+      type: 'text',
+      placeholder: 'Например: начала бы раньше, меньше проверяла телефон...',
+    },
+  ];
+
+  // ── Supabase ─────────────────────────────────────────────
+  const db = (window.SUPABASE_URL && window.SUPABASE_URL !== 'YOUR_SUPABASE_URL')
+    ? window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON)
+    : null;
+
+  // ── State ────────────────────────────────────────────────
+  let current = 0;
+  const answers = {};
+
+  // ── Date ─────────────────────────────────────────────────
+  document.getElementById('dateLabel').textContent =
+    new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+
+  // ── Pomodoro auto-read ───────────────────────────────────
+  function readPomodoros() {
+    try {
+      const raw = localStorage.getItem('pomoRunState_v2');
+      if (!raw) return null;
+      const state = JSON.parse(raw);
+      // count completed work sessions today
+      const today = new Date().toDateString();
+      if (state.dailyCount && state.dailyDate === today) return state.dailyCount;
+      return null;
+    } catch(e) { return null; }
+  }
+
+  // ── Render question ──────────────────────────────────────
+  function render() {
+    const q = QUESTIONS[current];
+    const total = QUESTIONS.length;
+    const pct = Math.round(current / total * 100);
+
+    document.getElementById('progressText').textContent = `Вопрос ${current + 1} из ${total}`;
+    document.getElementById('progressPct').textContent = pct + '%';
+    document.getElementById('progressFill').style.width = pct + '%';
+
+    const card = document.getElementById('questionCard');
+
+    // Auto-fill pomodoros
+    if (q.id === 'pomodoros' && !answers['pomodoros']) {
+      const poms = readPomodoros();
+      if (poms !== null) answers['pomodoros'] = poms;
+    }
+
+    const isFirst = current === 0;
+
+    card.innerHTML = `
+      <div class="q-tag">${q.tag}</div>
+      <div class="q-text">${q.text}</div>
+      <div class="q-hint">${q.hint}</div>
+      ${renderInput(q)}
+      <div class="handy-hint">
+        🎙️ <strong>Голосовой ввод через Handy</strong><br>
+        Установи <a href="https://handy.computer/" target="_blank">Handy</a>, кликни в поле и держи
+        <kbd>⌥ Option + Space</kbd> — говори, текст вставится автоматически.
+      </div>
+      <div class="btn-row">
+        ${!isFirst ? `<button class="btn-back" id="btnBack">← Назад</button>` : ''}
+        <button class="btn-next" id="btnNext">${current === total - 1 ? 'Завершить ✓' : 'Далее →'}</button>
+      </div>
+      ${!q.required ? `<div style="text-align:center;margin-top:12px"><button class="btn-skip" id="btnSkip">Пропустить</button></div>` : ''}
+    `;
+
+    // Focus
+    const inp = card.querySelector('textarea, input[type="number"]');
+    if (inp) setTimeout(() => inp.focus(), 80);
+
+    // Events
+    document.getElementById('btnNext')?.addEventListener('click', next);
+    document.getElementById('btnBack')?.addEventListener('click', back);
+    document.getElementById('btnSkip')?.addEventListener('click', skip);
+
+    // Scale live update
+    if (q.type === 'scale') {
+      const range = card.querySelector('input[type="range"]');
+      range.addEventListener('input', () => updateScale(q, range.value));
+      // init display with saved value or default
+      const saved = answers[q.id];
+      if (saved) {
+        range.value = saved;
+        updateScale(q, saved);
+      } else {
+        updateScale(q, range.value);
+      }
+    }
+  }
+
+  function renderInput(q) {
+    const saved = answers[q.id] ?? '';
+    if (q.type === 'scale') {
+      const val = saved || 5;
+      return `
+        <div class="scale-wrap">
+          <div class="scale-display">
+            <span class="scale-emoji" id="scaleEmoji">${q.emojis[val - 1]}</span>
+            <span id="scaleNum">${val}</span>
+          </div>
+          <input type="range" min="1" max="10" value="${val}" id="scaleRange" />
+          <div class="scale-labels"><span>${q.labels[0]}</span><span>${q.labels[1]}</span></div>
+        </div>`;
+    }
+    if (q.type === 'number') {
+      return `<input type="number" id="numInput" min="0" max="30" value="${saved}" placeholder="${q.placeholder}" />`;
+    }
+    return `
+      <div class="answer-wrap">
+        <textarea id="textInput" placeholder="${q.placeholder}">${saved}</textarea>
+        <button class="mic-btn" title="Кликни в поле выше, затем используй Handy" tabindex="-1">🎙️</button>
+      </div>`;
+  }
+
+  function updateScale(q, val) {
+    val = parseInt(val);
+    const emoji = document.getElementById('scaleEmoji');
+    const num = document.getElementById('scaleNum');
+    if (emoji) emoji.textContent = q.emojis[val - 1] || '';
+    if (num) num.textContent = val;
+  }
+
+  // ── Navigation ───────────────────────────────────────────
+  function saveCurrentAnswer() {
+    const q = QUESTIONS[current];
+    if (q.type === 'scale') {
+      const r = document.getElementById('scaleRange');
+      if (r) answers[q.id] = parseInt(r.value);
+    } else if (q.type === 'number') {
+      const n = document.getElementById('numInput');
+      if (n) answers[q.id] = parseInt(n.value) || 0;
+    } else {
+      const t = document.getElementById('textInput');
+      if (t) answers[q.id] = t.value.trim();
+    }
+  }
+
+  function next() {
+    saveCurrentAnswer();
+    // Validate required
+    const q = QUESTIONS[current];
+    if (q.required && !answers[q.id] && answers[q.id] !== 0) {
+      showToast('Этот вопрос обязателен ☝️');
+      return;
+    }
+    if (current < QUESTIONS.length - 1) {
+      current++;
+      render();
+    } else {
+      showDone();
+    }
+  }
+
+  function back() {
+    saveCurrentAnswer();
+    if (current > 0) { current--; render(); }
+  }
+
+  function skip() {
+    answers[QUESTIONS[current].id] = null;
+    if (current < QUESTIONS.length - 1) { current++; render(); }
+    else showDone();
+  }
+
+  // ── Done screen ──────────────────────────────────────────
+  function showDone() {
+    document.getElementById('progressText').textContent = 'Готово!';
+    document.getElementById('progressPct').textContent = '100%';
+    document.getElementById('progressFill').style.width = '100%';
+
+    const LABELS = {
+      mood: 'Настроение',
+      energy: 'Энергия',
+      priority: 'Главное сегодня',
+      blocker: 'Что тревожит',
+      productivity: 'Продуктивность',
+      pomodoros: 'Помидоров',
+      flow: 'Поток',
+      interference: 'Что мешало',
+      energy_plus: 'Давало силы',
+      energy_minus: 'Забирало силы',
+      meaning: 'Смысл',
+      tomorrow: 'Изменила бы',
+    };
+
+    const rows = Object.entries(answers)
+      .filter(([, v]) => v !== null && v !== '' && v !== undefined)
+      .map(([k, v]) => `<div class="row"><span class="lbl">${LABELS[k] || k}</span><span class="val">${v}</span></div>`)
+      .join('');
+
+    document.getElementById('questionCard').innerHTML = `
+      <div class="done-screen">
+        <div class="done-icon">✅</div>
+        <div class="done-title">Чек-ин завершён</div>
+        <div class="done-sub">Вот что ты рассказала про этот день.</div>
+        <div class="done-summary">${rows || '<span style="color:var(--muted)">Нет ответов</span>'}</div>
+        <button class="btn-save" id="btnSave">Сохранить в трекер</button>
+        <button class="btn-link" id="btnRedo">Начать заново</button>
+      </div>`;
+
+    document.getElementById('btnSave')?.addEventListener('click', saveToTracker);
+    document.getElementById('btnRedo')?.addEventListener('click', () => { current = 0; Object.keys(answers).forEach(k => delete answers[k]); render(); });
+  }
+
+  // ── Save ─────────────────────────────────────────────────
+  async function saveToTracker() {
+    const btn = document.getElementById('btnSave');
+    if (btn) { btn.disabled = true; btn.textContent = 'Сохраняю...'; }
+
+    const entry = {
+      date:          new Date().toISOString(),
+      mood:          answers.mood || 5,
+      energy:        answers.energy || null,
+      stress:        null,
+      focus:         answers.meaning || null,
+      sleep_quality: null,
+      emotions:      [],
+      factors:       [],
+      symptoms:      [],
+      cycle_day:     null,
+      cycle_phase:   null,
+      note:          [
+        answers.priority     ? `🎯 ${answers.priority}` : '',
+        answers.blocker      ? `🚧 ${answers.blocker}` : '',
+        answers.flow         ? `🌊 ${answers.flow}` : '',
+        answers.interference ? `😤 ${answers.interference}` : '',
+      ].filter(Boolean).join('\n'),
+      ref_win:        answers.energy_plus || '',
+      ref_tomorrow:   answers.tomorrow || '',
+      ref_good:       answers.energy_plus || '',
+      ref_bad:        answers.interference || '',
+      ref_distract:   answers.blocker || '',
+      ref_conclusion: answers.energy_minus || '',
+      pomodoros:      answers.pomodoros ?? null,
+      productivity:   answers.productivity ?? null,
+      voice_answers:  { ...answers },
+    };
+
+    try {
+      if (db) {
+        const { error } = await db.from('mood_entries').insert(entry);
+        if (error) throw new Error(error.message);
+      } else {
+        // fallback: localStorage
+        const entries = JSON.parse(localStorage.getItem('moodEntries') || '[]');
+        entries.unshift({ ...entry, id: crypto.randomUUID() });
+        localStorage.setItem('moodEntries', JSON.stringify(entries));
+      }
+
+      showToast('Сохранено ✓', 'ok');
+      setTimeout(() => {
+        document.getElementById('questionCard').innerHTML = `
+          <div class="done-screen">
+            <div class="done-icon">🎉</div>
+            <div class="done-title">Сохранено!</div>
+            <div class="done-sub">Запись добавлена в трекер настроения.</div>
+            <button class="btn-save" onclick="window.location.href='index.html'">Открыть трекер</button>
+            <button class="btn-link" onclick="location.reload()">Новый чек-ин</button>
+          </div>`;
+      }, 800);
+    } catch(e) {
+      showToast('Ошибка: ' + e.message);
+      if (btn) { btn.disabled = false; btn.textContent = 'Сохранить в трекер'; }
+    }
+  }
+
+  // ── Toast ─────────────────────────────────────────────────
+  function showToast(text, type = '') {
+    const t = document.getElementById('toast');
+    t.textContent = text;
+    t.className = 'toast show' + (type ? ' ' + type : '');
+    setTimeout(() => t.className = 'toast', 2200);
+  }
+
+  // ── Init ─────────────────────────────────────────────────
+  render();
+</script>
+</body>
+</html>
