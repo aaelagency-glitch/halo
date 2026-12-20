@@ -1,0 +1,89 @@
+.capture-page { max-width:900px; margin:0 auto; padding:28px 20px 100px; width:100%; }
+.capture-page p { color:var(--muted); line-height:1.6; }
+.capture-page label { display:block; margin:18px 0 8px; font-weight:600; }
+.capture-page textarea,.capture-page input { width:100%; padding:14px; border:1px solid var(--border); border-radius:12px; background:var(--surface); color:var(--text); font:inherit; }
+.capture-page textarea { resize:vertical; }
+.capture-actions { display:flex; gap:10px; flex-wrap:wrap; margin:12px 0; }
+.capture-note { padding:18px; margin-top:14px; border:1px solid var(--border); border-radius:14px; background:var(--surface); }
+.capture-note-text { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.6; }
+.capture-note.is-done .capture-note-text { text-decoration:line-through; color:var(--muted); }
+.capture-note .capture-actions button { font-size:12px; }
+
+.capture-page [hidden] { display:none !important; }
+#notes { overflow-y:auto; }
+
+.notes-view-tabs { display:inline-flex; gap:4px; margin:14px 0 22px; padding:4px; border:1px solid var(--border); border-radius:12px; background:var(--surface-2); }
+.notes-view-tab { min-height:38px; padding:0 14px; border:0; border-radius:9px; background:transparent; color:var(--muted); font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+.notes-view-tab:hover { color:var(--text); }
+.notes-view-tab:focus-visible { outline:3px solid color-mix(in srgb, var(--accent) 28%, transparent); outline-offset:2px; }
+.notes-view-tab.active { background:var(--surface); color:var(--text); box-shadow:0 1px 4px rgba(40,34,55,.09); }
+.notes-view-panel[hidden] { display:none !important; }
+
+.anxiety-intro { display:grid; grid-template-columns:42px 1fr; gap:14px; margin-bottom:18px; padding:16px; border:1px solid color-mix(in srgb, var(--accent) 22%, var(--border)); border-radius:16px; background:color-mix(in srgb, var(--accent-soft) 64%, var(--surface)); }
+.anxiety-intro > div:first-child { display:grid; place-items:center; width:42px; height:42px; border-radius:12px; background:var(--surface); color:var(--accent); }
+.anxiety-intro strong { display:block; margin:1px 0 3px; font-size:15px; }
+.anxiety-intro p { margin:0; font-size:13px; }
+.anxiety-form,.anxiety-insights,.anxiety-history { padding:20px; border:1px solid var(--border); border-radius:18px; background:var(--surface); box-shadow:0 8px 28px rgba(36,30,55,.05); }
+.anxiety-insights,.anxiety-history { margin-top:18px; }
+.anxiety-form-head,.anxiety-section-head { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; margin-bottom:18px; }
+.anxiety-form h2,.anxiety-insights h2,.anxiety-history h2 { margin:0 0 4px; font-size:18px; }
+.anxiety-form-head p,.anxiety-section-head p { margin:0; font-size:12px; }
+.capture-page .anxiety-date-label,.capture-page .anxiety-filter-label { flex:0 0 auto; margin:0; color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.04em; }
+.capture-page .anxiety-date-label input { width:165px; margin-top:5px; padding:9px 10px; }
+.capture-page .anxiety-filter-label input { width:210px; margin-top:5px; padding:9px 10px; text-transform:none; letter-spacing:normal; }
+.anxiety-field { margin:0 0 14px; padding:15px; border:1px solid var(--border); border-radius:14px; background:var(--surface-2); }
+.anxiety-field.alternative { border-color:color-mix(in srgb, var(--accent) 28%, var(--border)); background:color-mix(in srgb, var(--accent-soft) 38%, var(--surface)); }
+.capture-page .anxiety-field label { display:flex; align-items:center; gap:9px; margin:0; font-size:14px; }
+.anxiety-field label span { display:grid; place-items:center; width:24px; height:24px; border-radius:50%; background:var(--surface); color:var(--accent); font-size:12px; box-shadow:inset 0 0 0 1px var(--border); }
+.anxiety-field p { margin:5px 0 10px 33px; font-size:12px; }
+.capture-page .anxiety-field textarea { min-height:86px; padding:11px 12px; background:var(--surface); }
+.capture-page textarea:focus,.capture-page input:focus,.capture-page select:focus { outline:3px solid color-mix(in srgb, var(--accent) 20%, transparent); border-color:var(--accent); }
+.anxiety-field.has-error textarea { border-color:#c94a4a; }
+.field-error { min-height:0; margin-top:6px; color:#b43434; font-size:12px; }
+.field-error:not(:empty) { min-height:18px; }
+.anxiety-levels { display:flex; align-items:flex-end; gap:12px; margin:4px 0 2px; padding:14px; border:1px solid var(--border); border-radius:14px; }
+.anxiety-levels legend { padding:0 5px; font-size:13px; font-weight:700; }
+.anxiety-levels legend span { color:var(--muted); font-weight:400; }
+.capture-page .anxiety-levels label { flex:1; margin:0; color:var(--muted); font-size:12px; }
+.anxiety-levels select { width:100%; min-height:40px; margin-top:6px; padding:0 10px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text); font:inherit; }
+.anxiety-levels > .material-symbols-rounded { align-self:center; margin-top:18px; color:var(--muted); }
+.anxiety-save-status { align-self:center; color:#2e7d52; font-size:12px; }
+.anxiety-count { flex:0 0 auto; padding:5px 9px; border-radius:999px; background:var(--surface-2); color:var(--muted); font-size:12px; font-weight:700; }
+.anxiety-insight-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.anxiety-insight-card { min-height:112px; padding:14px; border:1px solid var(--border); border-radius:13px; background:var(--surface-2); }
+.anxiety-insight-card strong { display:block; margin-bottom:7px; font-size:13px; }
+.anxiety-insight-card p { margin:0; font-size:12px; line-height:1.5; }
+.anxiety-insight-card .anxiety-insight-value { margin-bottom:5px; color:var(--accent); font-size:24px; font-weight:750; line-height:1; }
+.anxiety-insight-note { margin:12px 0 0 !important; font-size:11px !important; }
+.anxiety-empty { padding:24px 14px; border:1px dashed var(--border); border-radius:13px; color:var(--muted); font-size:13px; line-height:1.55; text-align:center; }
+.anxiety-entry { margin-top:10px; border:1px solid var(--border); border-radius:14px; background:var(--surface); overflow:hidden; }
+.anxiety-entry summary { display:flex; align-items:center; gap:12px; min-height:56px; padding:12px 14px; cursor:pointer; list-style:none; }
+.anxiety-entry summary::-webkit-details-marker { display:none; }
+.anxiety-entry summary:hover { background:var(--surface-2); }
+.anxiety-entry-date { min-width:84px; font-size:12px; font-weight:750; }
+.anxiety-entry-preview { flex:1; min-width:0; overflow:hidden; color:var(--muted); font-size:12px; text-overflow:ellipsis; white-space:nowrap; }
+.anxiety-entry-level { flex:0 0 auto; color:var(--accent); font-size:12px; font-weight:700; }
+.anxiety-entry-chevron { color:var(--muted); transition:transform .18s; }
+.anxiety-entry[open] .anxiety-entry-chevron { transform:rotate(180deg); }
+.anxiety-entry-body { padding:2px 14px 15px; border-top:1px solid var(--border); }
+.anxiety-entry-field { padding:11px 0; border-bottom:1px solid var(--border); }
+.anxiety-entry-field:last-of-type { border-bottom:0; }
+.anxiety-entry-field strong { display:block; margin-bottom:4px; color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.04em; }
+.anxiety-entry-field div { white-space:pre-wrap; overflow-wrap:anywhere; font-size:13px; line-height:1.55; }
+.anxiety-entry-field.alternative { color:#276748; }
+.anxiety-entry .capture-actions { margin-bottom:0; }
+
+html[data-theme="dark"] .anxiety-entry-field.alternative { color:#9bd8b5; }
+
+@media(max-width:700px) {
+  .capture-page { padding:12px 0 90px; }
+  .notes-view-tabs { display:flex; width:100%; }
+  .notes-view-tab { flex:1; padding:0 8px; }
+  .anxiety-form,.anxiety-insights,.anxiety-history { padding:14px; border-radius:15px; }
+  .anxiety-form-head,.anxiety-section-head { flex-direction:column; gap:12px; }
+  .capture-page .anxiety-date-label,.capture-page .anxiety-date-label input,.capture-page .anxiety-filter-label,.capture-page .anxiety-filter-label input { width:100%; }
+  .anxiety-levels { display:grid; grid-template-columns:1fr; }
+  .anxiety-levels > .material-symbols-rounded { display:none; }
+  .anxiety-insight-grid { grid-template-columns:1fr; }
+  .anxiety-entry-level { display:none; }
+}
